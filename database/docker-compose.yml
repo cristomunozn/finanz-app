@@ -1,0 +1,17 @@
+# Levanta PostgreSQL local cuando quieras pasar de memoria a BD real:
+#   docker compose -f database/docker-compose.yml up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: finanz
+      POSTGRES_PASSWORD: finanz
+      POSTGRES_DB: finanz
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
