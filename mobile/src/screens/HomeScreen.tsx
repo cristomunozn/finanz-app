@@ -3,9 +3,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { transactionsApi } from '../api/transactions';
+import DailyBudgetCard from '../components/DailyBudgetCard';
+import PaydayPicker from '../components/PaydayPicker';
 import SummaryCard from '../components/SummaryCard';
 import TransactionForm from '../components/TransactionForm';
 import TransactionItem from '../components/TransactionItem';
+import { usePayday } from '../hooks/usePayday';
 import { colors } from '../theme';
 import { NewTransaction, Summary, Transaction } from '../types/transaction';
 
@@ -22,6 +25,8 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { payday, setPayday, ready: paydayReady } = usePayday();
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -105,6 +110,14 @@ export default function HomeScreen() {
               </View>
             )}
 
+            {paydayReady && (
+              <DailyBudgetCard
+                transactions={transactions}
+                balance={summary.balance}
+                payday={payday}
+                onEditPayday={() => setPickerOpen(true)}
+              />
+            )}
             <SummaryCard summary={summary} />
             <TransactionForm onSubmit={handleCreate} />
 
@@ -128,6 +141,12 @@ export default function HomeScreen() {
             <Text style={styles.emptyText}>Agrega tu primer gasto o ingreso con el formulario de arriba.</Text>
           </View>
         }
+      />
+      <PaydayPicker
+        visible={pickerOpen}
+        value={payday}
+        onSelect={setPayday}
+        onClose={() => setPickerOpen(false)}
       />
     </SafeAreaView>
   );
