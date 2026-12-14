@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { categories, colors, nativeDriver, shadow, typeTheme } from '../theme';
 import { NewTransaction, TransactionType } from '../types/transaction';
 import ScalePressable, { haptic } from './ScalePressable';
@@ -21,13 +21,15 @@ const noWebOutline = Platform.select({ web: { outlineStyle: 'none' } as object, 
 
 export default function TransactionForm({ onSubmit }: Props) {
   const [type, setType] = useState<TransactionType>('expense');
-  const [description, setDescription] = useState('');
+  // Nota opcional: si se deja vacía, el movimiento se llama como su categoría.
+  const [note, setNote] = useState('');
+  const [showNote, setShowNote] = useState(false);
   const [amountDigits, setAmountDigits] = useState('');
   const [category, setCategory] = useState('');
   const [customCategory, setCustomCategory] = useState('');
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
-  const [focused, setFocused] = useState<'description' | 'custom' | null>(null);
+  const [focused, setFocused] = useState<'note' | 'custom' | null>(null);
 
   const theme = typeTheme[type];
   const amount = Number(amountDigits || 0);
@@ -35,7 +37,7 @@ export default function TransactionForm({ onSubmit }: Props) {
   // El campo crece con el número para que el signo quede pegado y todo centrado.
   const amountWidth = Math.max(1, amountText.length) * 25 + 8;
   const finalCategory = category === CUSTOM ? customCategory.trim() : category;
-  const canSubmit = description.trim().length > 0 && amount > 0 && !saving;
+  const canSubmit = amount > 0 && finalCategory.length > 0 && !saving;
 
   // --- Selector Gasto / Ingreso con indicador deslizante ---
   const [toggleWidth, setToggleWidth] = useState(0);
@@ -69,8 +71,9 @@ export default function TransactionForm({ onSubmit }: Props) {
     if (!canSubmit) return;
     setSaving(true);
     try {
-      await onSubmit({ description: description.trim(), amount, category: finalCategory, type });
-      setDescription('');
+      await onSubmit({ description: note.trim() || finalCategory, amount, category: finalCategory, type });
+      setNote('');
+      setShowNote(false);
       setAmountDigits('');
       setCategory('');
       setCustomCategory('');
@@ -88,7 +91,10 @@ export default function TransactionForm({ onSubmit }: Props) {
     ? 'Guardando…'
     : justSaved
       ? '¡Guardado!'
-      : `Agregar ${theme.label.toLowerCase()}`;
+      : finalCategory
+        ? `Agregar ${theme.label.toLowerCase()} · ${finalCategory}`
+        : `Agregar ${theme.label.toLowerCase()}`;
+  const hint = amount <= 0 ? 'Escribe el monto' : !finalCategory ? 'Elige una categoría' : null;
 
   return (
     <View style={[styles.card, shadow]}>
@@ -151,45 +157,31 @@ export default function TransactionForm({ onSubmit }: Props) {
         />
       </Animated.View>
 
-      <View style={[styles.inputRow, focused === 'description' && { borderColor: theme.color }]}>
-        <Ionicons name="create-outline" size={20} color={focused === 'description' ? theme.color : colors.subtle} />
-        <TextInput
-          style={styles.input}
-          placeholder={type === 'expense' ? '¿En qué gastaste?' : '¿De dónde vino?'}
-          placeholderTextColor={colors.subtle}
-          value={description}
-          onChangeText={setDescription}
-          onFocus={() => setFocused('description')}
-          onBlur={() => setFocused(null)}
-          returnKeyType="done"
-          onSubmitEditing={handleSubmit}
-        />
-      </View>
-
-      <Text style={styles.sectionLabel}>Categoría</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      <Text style={styles.sectionLabel}>{type === 'expense' ? '¿En qué?' : '¿De dónde?'}</Text>
+      <View style={styles.grid}>
         {[...categories[type], { name: CUSTOM, icon: 'add' as const }].map((c) => {
           const selected = category === c.name;
           return (
             <ScalePressable
               key={c.name}
               onPress={() => setCategory(selected ? '' : c.name)}
-              style={[
-                styles.chip,
-                selected && { backgroundColor: theme.color, borderColor: theme.color },
-              ]}
+              containerStyle={styles.tileWrap}
+              style={[styles.tile, selected && { backgroundColor: theme.color, borderColor: theme.color }]}
               scaleTo={0.9}
               accessibilityRole="button"
               accessibilityState={{ selected }}
+              accessibilityLabel={c.name === CUSTOM ? 'Otra categoría' : c.name}
             >
-              <Ionicons name={c.icon} size={16} color={selected ? '#fff' : theme.color} />
-              <Text style={[styles.chipText, selected && styles.textOnColor]}>
+              <View style={[styles.tileIcon, { backgroundColor: selected ? 'rgba(255,255,255,0.25)' : theme.soft }]}>
+                <Ionicons name={c.icon} size={22} color={selected ? '#fff' : theme.dark} />
+              </View>
+              <Text style={[styles.tileText, selected && styles.textOnColor]} numberOfLines={1}>
                 {c.name === CUSTOM ? 'Otra' : c.name}
               </Text>
             </ScalePressable>
           );
         })}
-      </ScrollView>
+      </View>
       {category === CUSTOM && (
         <View style={[styles.inputRow, focused === 'custom' && { borderColor: theme.color }]}>
           <Ionicons name="pricetag-outline" size={20} color={focused === 'custom' ? theme.color : colors.subtle} />
@@ -206,6 +198,30 @@ export default function TransactionForm({ onSubmit }: Props) {
         </View>
       )}
 
+      {showNote ? (
+        <View style={[styles.inputRow, focused === 'note' && { borderColor: theme.color }]}>
+          <Ionicons name="create-outline" size={20} color={focused === 'note' ? theme.color : colors.subtle} />
+          <TextInput
+            style={styles.input}
+            placeholder={finalCategory ? `Nota (si no, se guarda como "${finalCategory}")` : 'Nota opcional'}
+            placeholderTextColor={colors.subtle}
+            value={note}
+            onChangeText={setNote}
+            onFocus={() => setFocused('note')}
+            onBlur={() => setFocused(null)}
+            returnKeyType="done"
+            onSubmitEditing={handleSubmit}
+            autoFocus
+          />
+        </View>
+      ) : (
+        <ScalePressable onPress={() => setShowNote(true)} style={styles.noteLink} accessibilityRole="button" haptic="none">
+          <Ionicons name="create-outline" size={16} color={colors.muted} />
+          <Text style={styles.noteLinkText}>Agregar nota (opcional)</Text>
+        </ScalePressable>
+      )}
+
+      {hint && !justSaved && <Text style={styles.hint}>{hint}</Text>}
       <ScalePressable
         onPress={handleSubmit}
         disabled={!canSubmit}
@@ -270,19 +286,23 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, fontSize: 16, paddingVertical: 14, color: colors.text, ...noWebOutline },
   sectionLabel: { fontSize: 13, fontWeight: '700', color: colors.muted, marginBottom: -4 },
-  chips: { gap: 8, paddingVertical: 2 },
-  chip: {
-    flexDirection: 'row',
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
+  tileWrap: { width: '25%', padding: 4 },
+  tile: {
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: 999,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  tileIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tileText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  noteLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 2 },
+  noteLinkText: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  hint: { fontSize: 12, color: colors.muted, textAlign: 'center', marginBottom: -6 },
   submitWrap: { borderRadius: 18, overflow: 'hidden' },
   disabled: { opacity: 0.45 },
   submit: {

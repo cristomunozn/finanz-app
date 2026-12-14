@@ -59,7 +59,7 @@ export default function TransactionItem({ item, index, onDelete }: Props) {
           {item.description}
         </Text>
         <Text style={styles.meta}>
-          {item.category ? `${item.category} · ` : ''}
+          {item.category && item.category.toLowerCase() !== item.description.toLowerCase() ? `${item.category} · ` : ''}
           {date}
         </Text>
       </View>
