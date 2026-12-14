@@ -10,6 +10,8 @@ import ScalePressable from './ScalePressable';
 interface Props {
   transactions: Transaction[];
   balance: number;
+  /** Dinero apartado en metas: no cuenta como disponible para gastar. */
+  reserved: number;
   payday: Payday | null;
   onEditPayday: () => void;
 }
@@ -18,7 +20,7 @@ function paydayLabel(day: Payday) {
   return day === 31 ? 'fin de mes' : `día ${day}`;
 }
 
-export default function DailyBudgetCard({ transactions, balance, payday, onEditPayday }: Props) {
+export default function DailyBudgetCard({ transactions, balance, reserved, payday, onEditPayday }: Props) {
   if (payday === null) {
     return (
       <View style={[styles.card, shadow]}>
@@ -37,11 +39,16 @@ export default function DailyBudgetCard({ transactions, balance, payday, onEditP
     );
   }
 
-  return <Budget transactions={transactions} balance={balance} payday={payday} onEditPayday={onEditPayday} />;
+  return (
+    <Budget transactions={transactions} balance={balance} reserved={reserved} payday={payday} onEditPayday={onEditPayday} />
+  );
 }
 
-function Budget({ transactions, balance, payday, onEditPayday }: Props & { payday: Payday }) {
-  const b = useMemo(() => computeDailyBudget(transactions, balance, payday), [transactions, balance, payday]);
+function Budget({ transactions, balance, reserved, payday, onEditPayday }: Props & { payday: Payday }) {
+  const b = useMemo(
+    () => computeDailyBudget(transactions, balance, payday, new Date(), reserved),
+    [transactions, balance, payday, reserved],
+  );
 
   const over = b.leftToday < 0;
   const usedRatio = b.dailyBudget > 0 ? Math.min(b.spentToday / b.dailyBudget, 1) : b.spentToday > 0 ? 1 : 0;
@@ -137,6 +144,11 @@ function Budget({ transactions, balance, payday, onEditPayday }: Props & { payda
         <Text style={styles.footnote}>
           * El ritmo no incluye {b.largeExpensesExcluded === 1 ? '1 gasto grande' : `${b.largeExpensesExcluded} gastos grandes`}{' '}
           (como el arriendo), porque no se repiten cada día.
+        </Text>
+      )}
+      {reserved > 0 && (
+        <Text style={styles.footnote}>
+          * No incluye los {formatMoney(reserved)} apartados en tus metas. Lo que apartes hoy se descuenta desde mañana.
         </Text>
       )}
     </View>

@@ -9,3 +9,13 @@ CREATE TABLE IF NOT EXISTS transactions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions (date DESC);
+
+-- Metas de ahorro: el dinero "apartado" (saved) deja de contar como disponible para gastar.
+CREATE TABLE IF NOT EXISTS goals (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name        VARCHAR(60)    NOT NULL,
+  target      NUMERIC(14, 2) NOT NULL CHECK (target > 0),
+  saved       NUMERIC(14, 2) NOT NULL DEFAULT 0 CHECK (saved >= 0),
+  icon        VARCHAR(40)    NOT NULL DEFAULT 'star',
+  created_at  TIMESTAMPTZ    NOT NULL DEFAULT NOW()
+);

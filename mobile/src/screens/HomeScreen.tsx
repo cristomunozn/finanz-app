@@ -2,14 +2,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { goalsApi } from '../api/goals';
 import { transactionsApi } from '../api/transactions';
+import Celebration from '../components/Celebration';
 import DailyBudgetCard from '../components/DailyBudgetCard';
+import GoalSheet, { GoalSheetMode } from '../components/GoalSheet';
+import GoalsSection, { goalColor } from '../components/GoalsSection';
 import PaydayPicker from '../components/PaydayPicker';
+import StreakCard from '../components/StreakCard';
 import SummaryCard from '../components/SummaryCard';
 import TransactionForm from '../components/TransactionForm';
 import TransactionItem from '../components/TransactionItem';
 import { usePayday } from '../hooks/usePayday';
+import { useReservedBaseline } from '../hooks/useReservedBaseline';
 import { colors } from '../theme';
+import { Goal, NewGoal } from '../types/goal';
 import { NewTransaction, Summary, Transaction } from '../types/transaction';
 
 function greeting() {
@@ -27,13 +34,26 @@ export default function HomeScreen() {
   const [error, setError] = useState<string | null>(null);
   const { payday, setPayday, ready: paydayReady } = usePayday();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [goalSheet, setGoalSheet] = useState<GoalSheetMode>(null);
+  const [celebrate, setCelebrate] = useState<string | null>(null);
+
+  const reserved = goals.reduce((s, g) => s + g.saved, 0);
+  // Lo apartado hoy no reduce el presupuesto de hoy (solo desde mañana): ver useReservedBaseline.
+  const reservedToday = useReservedBaseline(reserved, !loading);
 
   const load = useCallback(async () => {
     try {
       setError(null);
-      const [list, sum] = await Promise.all([transactionsApi.list(), transactionsApi.summary()]);
+      const [list, sum, goalList] = await Promise.all([
+        transactionsApi.list(),
+        transactionsApi.summary(),
+        // Si el backend aún no tiene metas (versión antigua), la app sigue funcionando sin ellas.
+        goalsApi.list().catch(() => [] as Goal[]),
+      ]);
       setTransactions(list);
       setSummary(sum);
+      setGoals(goalList);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo conectar con el servidor');
     } finally {
@@ -70,6 +90,22 @@ export default function HomeScreen() {
       Alert.alert('Error', e instanceof Error ? e.message : 'No se pudo eliminar');
       return false;
     }
+  }
+
+  async function handleCreateGoal(data: NewGoal) {
+    const goal = await goalsApi.create(data);
+    setGoals((gs) => [...gs, goal]);
+  }
+
+  async function handleContribute(goal: Goal, amount: number) {
+    const updated = await goalsApi.contribute(goal.id, amount);
+    setGoals((gs) => gs.map((g) => (g.id === updated.id ? updated : g)));
+    if (goal.saved < goal.target && updated.saved >= updated.target) setCelebrate(updated.name);
+  }
+
+  async function handleDeleteGoal(goal: Goal) {
+    await goalsApi.remove(goal.id);
+    setGoals((gs) => gs.filter((g) => g.id !== goal.id));
   }
 
   if (loading) {
@@ -114,11 +150,18 @@ export default function HomeScreen() {
               <DailyBudgetCard
                 transactions={transactions}
                 balance={summary.balance}
+                reserved={reservedToday}
                 payday={payday}
                 onEditPayday={() => setPickerOpen(true)}
               />
             )}
+            {payday !== null && <StreakCard transactions={transactions} payday={payday} reserved={reservedToday} />}
             <SummaryCard summary={summary} />
+            <GoalsSection
+              goals={goals}
+              onCreate={() => setGoalSheet({ kind: 'create' })}
+              onOpen={(g) => setGoalSheet({ kind: 'manage', goal: g, color: goalColor(g, goals) })}
+            />
             <TransactionForm onSubmit={handleCreate} />
 
             <View style={styles.sectionHeader}>
@@ -148,6 +191,15 @@ export default function HomeScreen() {
         onSelect={setPayday}
         onClose={() => setPickerOpen(false)}
       />
+      <GoalSheet
+        mode={goalSheet}
+        available={summary.balance - reserved}
+        onClose={() => setGoalSheet(null)}
+        onCreate={handleCreateGoal}
+        onContribute={handleContribute}
+        onDelete={handleDeleteGoal}
+      />
+      <Celebration goalName={celebrate} onClose={() => setCelebrate(null)} />
     </SafeAreaView>
   );
 }

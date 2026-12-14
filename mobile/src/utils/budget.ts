@@ -28,7 +28,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Un gasto que supera esta fracción de los ingresos del periodo se trata como puntual (arriendo, etc.). */
 export const LARGE_EXPENSE_RATIO = 0.2;
 
-function startOfDay(d: Date): Date {
+export function startOfDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
@@ -42,7 +42,7 @@ function paydayIn(year: number, month: number, payday: Payday): Date {
 }
 
 /** Días calendario entre dos fechas (ignora horas y cambios de horario). */
-function diffDays(from: Date, to: Date): number {
+export function diffDays(from: Date, to: Date): number {
   const a = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
   const b = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
   return Math.round((b - a) / DAY_MS);
@@ -64,12 +64,18 @@ function sameDay(a: Date, b: Date): boolean {
   return diffDays(a, b) === 0;
 }
 
+/**
+ * @param totalBalance Balance total (ingresos − gastos).
+ * @param reserved Dinero apartado en metas de ahorro: no cuenta como disponible para gastar.
+ */
 export function computeDailyBudget(
   transactions: Transaction[],
-  balance: number,
+  totalBalance: number,
   payday: Payday,
   now: Date = new Date(),
+  reserved = 0,
 ): DailyBudget {
+  const balance = totalBalance - reserved;
   const today = startOfDay(now);
   const { last, next } = payPeriod(today, payday);
   const daysLeft = Math.max(1, diffDays(today, next));

@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { Transaction } from '../models/transaction';
 import { TransactionRepository } from './transaction.repository';
+import { isUuid } from './uuid';
 
 interface Row {
   id: string;
@@ -10,8 +11,6 @@ interface Row {
   category: string;
   date: Date;
 }
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function toTransaction(r: Row): Transaction {
   return {
@@ -44,8 +43,7 @@ export function createPostgresTransactionRepository(pool: Pool): TransactionRepo
     },
 
     async remove(id) {
-      // Un id con formato inválido haría fallar a PostgreSQL: simplemente no existe.
-      if (!UUID_RE.test(id)) return false;
+      if (!isUuid(id)) return false;
       const { rowCount } = await pool.query('DELETE FROM transactions WHERE id = $1', [id]);
       return (rowCount ?? 0) > 0;
     },
