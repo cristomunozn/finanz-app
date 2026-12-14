@@ -1,4 +1,4 @@
--- Esquema PostgreSQL (aún no se usa: el backend guarda en memoria por ahora)
+-- Esquema PostgreSQL. El backend lo aplica solo al arrancar (CREATE ... IF NOT EXISTS).
 CREATE TABLE IF NOT EXISTS transactions (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   description VARCHAR(255)   NOT NULL,

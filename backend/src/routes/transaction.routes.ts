@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { transactionController } from '../controllers/transaction.controller';
+import { asyncHandler } from '../middlewares/asyncHandler';
 
 const router = Router();
 
-router.get('/', transactionController.list);
-router.get('/summary', transactionController.summary);
-router.post('/', transactionController.create);
-router.delete('/:id', transactionController.remove);
+router.get('/', asyncHandler(transactionController.list));
+router.get('/summary', asyncHandler(transactionController.summary));
+router.post('/', asyncHandler(transactionController.create));
+router.delete('/:id', asyncHandler(transactionController.remove));
 
 export default router;

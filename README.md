@@ -9,12 +9,13 @@ Finanz-app/
 ├── backend/            API REST (Express + TypeScript)
 │   └── src/
 │       ├── config/         variables de entorno
+│       ├── db/             conexión a PostgreSQL y creación de tablas
 │       ├── models/         tipos / entidades
-│       ├── repositories/   acceso a datos (hoy: en memoria)
+│       ├── repositories/   acceso a datos (PostgreSQL o memoria)
 │       ├── services/       lógica de negocio
 │       ├── controllers/    manejo de request/response + validación
 │       ├── routes/         definición de endpoints
-│       ├── middlewares/    errores, 404, etc.
+│       ├── middlewares/    errores, 404, manejo de errores async
 │       ├── app.ts          configuración de Express
 │       └── index.ts        arranque del servidor
 ├── database/           esquema SQL, datos de prueba y docker-compose (PostgreSQL)
@@ -31,7 +32,39 @@ Finanz-app/
 ## Requisitos
 
 - Node.js 20+ (recomendado instalar con [nvm](https://github.com/nvm-sh/nvm))
+- PostgreSQL 13+ (ver abajo). Es opcional: sin él, los datos se guardan en memoria y se pierden al reiniciar.
 - App **Expo Go** en el teléfono (o un emulador Android/iOS), o un navegador para la versión web
+
+## Base de datos (PostgreSQL en Ubuntu)
+
+```bash
+# Instalar PostgreSQL (queda corriendo y arranca solo con el PC)
+sudo apt update && sudo apt install -y postgresql
+
+# Crear el usuario y la base de datos de la app
+sudo -u postgres psql -c "CREATE USER finanz WITH PASSWORD 'finanz';" -c "CREATE DATABASE finanz OWNER finanz;"
+```
+
+Luego, en `backend/.env`:
+
+```
+DATABASE_URL=postgres://finanz:finanz@localhost:5432/finanz
+```
+
+El backend crea la tabla automáticamente al arrancar (usa `database/schema.sql`).
+Al iniciar verás `Datos guardados en: PostgreSQL`. Si comentas `DATABASE_URL`,
+usa memoria.
+
+Comandos útiles:
+
+```bash
+sudo systemctl status postgresql                  # ¿está corriendo?
+sudo systemctl start postgresql                   # iniciarlo si está detenido
+psql postgres://finanz:finanz@localhost:5432/finanz -c "SELECT * FROM transactions;"
+```
+
+> Alternativa con Docker: `docker compose -f database/docker-compose.yml up -d`
+> (carga además los datos de ejemplo de `database/seed.sql`).
 
 ## Cómo ejecutar
 
@@ -102,7 +135,8 @@ Ejemplo de body para POST:
 
 ## Próximos pasos sugeridos
 
-1. Conectar PostgreSQL (`database/`) reemplazando el repositorio en memoria.
-2. Navegación entre pantallas (React Navigation / Expo Router).
-3. Categorías, filtros por mes y gráficos.
-4. Autenticación de usuarios.
+1. Registro rápido en lenguaje natural ("café 2500", "uber 4.800 ayer").
+2. Metas de ahorro y rachas dentro del presupuesto diario.
+3. Navegación entre pantallas (React Navigation / Expo Router).
+4. Categorías, filtros por mes y gráficos.
+5. Autenticación de usuarios.
