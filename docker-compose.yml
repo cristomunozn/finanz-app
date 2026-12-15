@@ -1,0 +1,35 @@
+# Levanta la API + PostgreSQL con un solo comando:
+#   docker compose up --build
+# API en http://localhost:3000/api (con datos de ejemplo de database/seed.sql)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: finanz
+      POSTGRES_PASSWORD: finanz
+      POSTGRES_DB: finanz
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finanz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://finanz:finanz@db:5432/finanz
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

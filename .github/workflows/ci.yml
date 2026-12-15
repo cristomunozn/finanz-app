@@ -59,3 +59,23 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  docker:
+    name: Docker · API + PostgreSQL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Levantar con docker compose
+        run: docker compose up -d --build --wait
+      - name: Prueba de humo
+        run: |
+          curl -fsS http://localhost:3000/api/health
+          curl -fsS -X POST http://localhost:3000/api/transactions \
+            -H 'Content-Type: application/json' \
+            -d '{"description":"Prueba CI","amount":1000,"type":"expense","category":"Comida"}'
+          curl -fsS http://localhost:3000/api/transactions/summary
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
+        if: always()
