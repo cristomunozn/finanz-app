@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { NewTransaction } from '../models/transaction';
 import { transactionService } from '../services/transaction.service';
+import { transactionsToCsv } from '../utils/csv';
 
 function validate(body: any): { data?: NewTransaction; error?: string } {
   const { description, amount, type, category, date } = body ?? {};
@@ -37,5 +38,13 @@ export const transactionController = {
 
   async summary(_req: Request, res: Response) {
     res.json(await transactionService.summary());
+  },
+
+  /** Descarga todos los movimientos en CSV (Excel / Power BI: Obtener datos → Web). */
+  async exportCsv(_req: Request, res: Response) {
+    const csv = transactionsToCsv(await transactionService.list());
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="finanz-movimientos.csv"');
+    res.send(csv);
   },
 };

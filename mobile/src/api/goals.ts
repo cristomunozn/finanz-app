@@ -1,7 +1,8 @@
 import { Goal, NewGoal } from '../types/goal';
-import { request } from './client';
+import { IS_DEMO, request } from './client';
+import { demoGoalsApi } from './demo';
 
-export const goalsApi = {
+const httpGoalsApi = {
   list: () => request<Goal[]>('/goals'),
   create: (data: NewGoal) => request<Goal>('/goals', { method: 'POST', body: JSON.stringify(data) }),
   remove: (id: string) => request<void>(`/goals/${id}`, { method: 'DELETE' }),
@@ -9,3 +10,5 @@ export const goalsApi = {
   contribute: (id: string, amount: number) =>
     request<Goal>(`/goals/${id}/contribute`, { method: 'POST', body: JSON.stringify({ amount }) }),
 };
+
+export const goalsApi = IS_DEMO ? demoGoalsApi : httpGoalsApi;

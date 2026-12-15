@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { IS_DEMO } from '../api/client';
+import { resetDemo } from '../api/demo';
 import { goalsApi } from '../api/goals';
 import { transactionsApi } from '../api/transactions';
 import Celebration from '../components/Celebration';
@@ -9,6 +11,8 @@ import DailyBudgetCard from '../components/DailyBudgetCard';
 import GoalSheet, { GoalSheetMode } from '../components/GoalSheet';
 import GoalsSection, { goalColor } from '../components/GoalsSection';
 import PaydayPicker from '../components/PaydayPicker';
+import ScalePressable from '../components/ScalePressable';
+import StatsSection from '../components/StatsSection';
 import StreakCard from '../components/StreakCard';
 import SummaryCard from '../components/SummaryCard';
 import TransactionForm from '../components/TransactionForm';
@@ -69,6 +73,11 @@ export default function HomeScreen() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+  }
+
+  async function handleResetDemo() {
+    await resetDemo();
+    await load();
   }
 
   async function handleCreate(data: NewTransaction) {
@@ -139,6 +148,19 @@ export default function HomeScreen() {
               </View>
             </View>
 
+            {IS_DEMO && (
+              <View style={styles.demo}>
+                <Ionicons name="flask" size={18} color={colors.primary} />
+                <Text style={styles.demoText}>
+                  <Text style={{ fontWeight: '800' }}>Modo demo.</Text> Datos de ejemplo guardados solo en tu navegador: prueba
+                  todo sin miedo.
+                </Text>
+                <ScalePressable onPress={handleResetDemo} style={styles.demoBtn} accessibilityRole="button" accessibilityLabel="Reiniciar demo">
+                  <Ionicons name="refresh" size={16} color={colors.primary} />
+                </ScalePressable>
+              </View>
+            )}
+
             {error && (
               <View style={styles.error}>
                 <Ionicons name="cloud-offline" size={18} color={colors.expenseDark} />
@@ -163,6 +185,7 @@ export default function HomeScreen() {
               onOpen={(g) => setGoalSheet({ kind: 'manage', goal: g, color: goalColor(g, goals) })}
             />
             <TransactionForm onSubmit={handleCreate} />
+            <StatsSection transactions={transactions} />
 
             <View style={styles.sectionHeader}>
               <Text style={styles.subtitle}>Movimientos</Text>
@@ -235,6 +258,17 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   errorText: { color: colors.expenseDark, flex: 1, fontWeight: '600' },
+  demo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#e0e7ff',
+    padding: 12,
+    borderRadius: 14,
+    marginBottom: 14,
+  },
+  demoText: { color: colors.primaryDark, flex: 1, fontSize: 13, lineHeight: 18 },
+  demoBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   subtitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   count: { backgroundColor: '#e0e7ff', paddingHorizontal: 9, paddingVertical: 2, borderRadius: 999 },

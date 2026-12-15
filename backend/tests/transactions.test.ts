@@ -69,6 +69,24 @@ describe('API de movimientos', () => {
     expect((await api.delete('/api/transactions/no-es-un-uuid')).status).toBe(404);
   });
 
+  it('exporta los movimientos en CSV, del más antiguo al más reciente', async () => {
+    await api.post('/api/transactions').send({ ...sueldo, date: '2026-02-01T12:00:00.000Z' });
+    await api.post('/api/transactions').send({ ...cafe, description: 'Café; "grande"', date: '2026-01-15T12:00:00.000Z' });
+    await api.post('/api/transactions').send({ ...cafe, description: '=HYPERLINK("x")', date: '2026-03-01T12:00:00.000Z' });
+
+    const res = await api.get('/api/transactions/export.csv');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/csv');
+    expect(res.headers['content-disposition']).toContain('finanz-movimientos.csv');
+
+    const lines = res.text.replace(/^﻿/, '').trim().split('\r\n');
+    expect(lines[0]).toBe('fecha;tipo;categoria;descripcion;monto');
+    expect(lines[1]).toBe('2026-01-15;Gasto;Comida;"Café; ""grande""";2500');
+    expect(lines[2]).toBe('2026-02-01;Ingreso;Sueldo;Sueldo;900000');
+    // Un texto que empieza con "=" no se interpreta como fórmula en Excel
+    expect(lines[3]).toBe(`2026-03-01;Gasto;Comida;"'=HYPERLINK(""x"")";2500`);
+  });
+
   it('responde 404 en rutas que no existen', async () => {
     const res = await api.get('/api/no-existe');
     expect(res.status).toBe(404);

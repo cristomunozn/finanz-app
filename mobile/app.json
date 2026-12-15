@@ -4,6 +4,13 @@
     "slug": "finanz-app",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light"
+    "userInterfaceStyle": "light",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Finanz · Finanzas personales",
+      "themeColor": "#4f46e5",
+      "description": "App de finanzas personales: presupuesto diario, metas de ahorro y estadísticas."
+    }
   }
 }

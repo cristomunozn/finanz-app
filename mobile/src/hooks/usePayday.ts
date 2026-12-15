@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
+import { IS_DEMO } from '../api/client';
+import { DEMO_PAYDAY } from '../api/demoSeed';
 import { Payday } from '../utils/budget';
 
 const KEY = 'finanz.payday';
@@ -14,6 +16,7 @@ export function usePayday() {
       .then((v) => {
         const n = Number(v);
         if (v && n >= 1 && n <= 31) setPaydayState(n);
+        else if (IS_DEMO) setPaydayState(DEMO_PAYDAY);
       })
       .catch(() => {})
       .finally(() => setReady(true));
