@@ -1,6 +1,31 @@
 # Finanz App
 
-App móvil de finanzas personales: registrar ingresos/gastos y ver el balance.
+[![CI](https://github.com/cristomunozn/finanz-app/actions/workflows/ci.yml/badge.svg)](https://github.com/cristomunozn/finanz-app/actions/workflows/ci.yml)
+[![Demo web](https://github.com/cristomunozn/finanz-app/actions/workflows/deploy-web.yml/badge.svg)](https://cristomunozn.github.io/finanz-app/)
+
+App móvil y web de finanzas personales: registras un gasto solo con monto y categoría, y la app
+te dice **cuánto puedes gastar hoy** hasta tu próximo sueldo.
+
+**👉 [Probar la demo en vivo](https://cristomunozn.github.io/finanz-app/)** (funciona en el navegador, con datos de ejemplo)
+
+## Funcionalidades
+
+- **Presupuesto diario**: reparte tu saldo entre los días que faltan para tu día de pago y predice cómo terminarás el periodo. Los gastos grandes y puntuales (arriendo) no distorsionan el ritmo diario.
+- **Rachas**: días seguidos gastando dentro del presupuesto.
+- **Metas de ahorro**: lo que apartas deja de contar como dinero disponible.
+- **Estadísticas**: gastos del mes por categoría e ingresos vs. gastos de los últimos 6 meses.
+- **Exportar a CSV** para Excel o Power BI (desde la app o con `GET /api/transactions/export.csv`).
+- **Modo demo**: la versión web funciona sin servidor, con datos de ejemplo guardados en el navegador.
+
+## Tecnologías
+
+| Capa | Herramientas |
+|------|--------------|
+| App | React Native + Expo, TypeScript, react-native-web |
+| API | Node.js, Express, TypeScript, arquitectura en capas (rutas → controladores → servicios → repositorios) |
+| Datos | PostgreSQL (o memoria, mediante el patrón repositorio) |
+| Calidad | Vitest + Supertest (tests de API y de lógica), typecheck estricto |
+| DevOps | Docker + docker compose, GitHub Actions (CI con PostgreSQL real), GitHub Pages (demo web) |
 
 ## Estructura
 
@@ -66,6 +91,12 @@ psql postgres://finanz:finanz@localhost:5432/finanz -c "SELECT * FROM transactio
 > Alternativa con Docker: `docker compose -f database/docker-compose.yml up -d`
 > (carga además los datos de ejemplo de `database/seed.sql`).
 
+## Con Docker (lo más rápido)
+
+```bash
+docker compose up --build    # API + PostgreSQL con datos de ejemplo -> http://localhost:3000/api
+```
+
 ## Cómo ejecutar
 
 ```bash
@@ -127,16 +158,48 @@ npm run web --prefix mobile    # abre http://localhost:8081 en el navegador
 | GET    | /api/transactions/summary   | Ingresos, gastos, balance|
 | POST   | /api/transactions           | Crear movimiento         |
 | DELETE | /api/transactions/:id       | Eliminar movimiento      |
+| GET    | /api/transactions/export.csv| Descargar movimientos en CSV |
+| GET    | /api/goals                  | Lista de metas de ahorro |
+| POST   | /api/goals                  | Crear meta               |
+| POST   | /api/goals/:id/contribute   | Abonar (+) o retirar (−) |
+| DELETE | /api/goals/:id              | Eliminar meta            |
 
 Ejemplo de body para POST:
 ```json
 { "description": "Café", "amount": 2500, "type": "expense", "category": "Comida" }
 ```
 
-## Próximos pasos sugeridos
+## Tests
+
+```bash
+npm test --prefix backend     # API en memoria
+TEST_DATABASE_URL=postgres://usuario:clave@localhost:5432/finanz_test npm test --prefix backend   # contra PostgreSQL
+npm test --prefix mobile      # presupuesto, rachas, estadísticas, CSV y datos de demo
+```
+
+> Los tests vacían las tablas: usa siempre una base de datos aparte para `TEST_DATABASE_URL`.
+
+GitHub Actions corre el typecheck y los tests en cada push (el backend, en memoria y con
+PostgreSQL 16), levanta la API con `docker compose` para una prueba de humo y publica la demo web.
+
+## Analizar tus datos en Power BI
+
+1. Con el backend corriendo: *Obtener datos → Web* → `http://localhost:3000/api/transactions/export.csv`
+   (o descarga el CSV desde la app con **Exportar CSV**).
+2. Separador `;`, codificación UTF-8. Columnas: `fecha`, `tipo`, `categoria`, `descripcion`, `monto`.
+
+## Demo web en GitHub Pages
+
+```bash
+cd mobile
+EXPO_PUBLIC_DEMO=true EXPO_BASE_URL=/finanz-app npx expo export --platform web --output-dir dist
+```
+
+El workflow `.github/workflows/deploy-web.yml` hace esto y lo publica automáticamente en cada push a `main`.
+
+## Próximos pasos
 
 1. Registro rápido en lenguaje natural ("café 2500", "uber 4.800 ayer").
-2. Metas de ahorro y rachas dentro del presupuesto diario.
-3. Navegación entre pantallas (React Navigation / Expo Router).
-4. Categorías, filtros por mes y gráficos.
-5. Autenticación de usuarios.
+2. Navegación entre pantallas (Expo Router).
+3. Autenticación de usuarios y datos por usuario.
+4. Publicar la API (Render / AWS) para usar la app desde el teléfono fuera de casa.
