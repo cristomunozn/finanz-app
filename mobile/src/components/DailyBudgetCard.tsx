@@ -52,8 +52,8 @@ function Budget({ transactions, balance, reserved, payday, onEditPayday }: Props
 
   const over = b.leftToday < 0;
   const usedRatio = b.dailyBudget > 0 ? Math.min(b.spentToday / b.dailyBudget, 1) : b.spentToday > 0 ? 1 : 0;
-  const tone = b.noMoney || over ? colors.expense : usedRatio > 0.7 ? '#f59e0b' : colors.income;
-  const toneDark = b.noMoney || over ? colors.expenseDark : usedRatio > 0.7 ? '#b45309' : colors.incomeDark;
+  const tone = b.noMoney || over ? colors.expense : usedRatio > 0.7 ? colors.warn : colors.income;
+  const toneDark = b.noMoney || over ? colors.expenseDark : usedRatio > 0.7 ? colors.warnDark : colors.incomeDark;
 
   const [trackWidth, setTrackWidth] = useState(0);
   const progress = useRef(new Animated.Value(0)).current;
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#e0e7ff',
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,

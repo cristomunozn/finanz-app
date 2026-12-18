@@ -12,7 +12,7 @@ interface Props {
   reserved: number;
 }
 
-const FIRE = '#f97316';
+const FIRE = colors.fire;
 const WEEKDAY = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
 function message(current: number, best: number, todayOk: boolean, hasData: boolean) {
@@ -59,7 +59,7 @@ export default function StreakCard({ transactions, payday, reserved }: Props) {
           <Text style={styles.message}>{message(s.current, s.best, s.todayOk, hasData)}</Text>
         </View>
         <View style={styles.best}>
-          <Ionicons name="trophy" size={16} color="#eab308" />
+          <Ionicons name="trophy" size={16} color={colors.gold} />
           <Text style={styles.bestValue}>{s.best}</Text>
           <Text style={styles.bestLabel}>récord</Text>
         </View>

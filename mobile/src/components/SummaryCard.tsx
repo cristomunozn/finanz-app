@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
-import { IconName } from '../theme';
+import { colors, IconName } from '../theme';
 import { Summary } from '../types/transaction';
 import { formatMoney } from '../utils/format';
 
@@ -20,7 +20,7 @@ export default function SummaryCard({ summary }: { summary: Summary }) {
   const negative = summary.balance < 0;
 
   return (
-    <LinearGradient colors={['#6366f1', '#4338ca', '#312e81']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
+    <LinearGradient colors={colors.summaryGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
       <View style={styles.glow} />
       <View style={styles.header}>
         <Text style={styles.label}>Balance total</Text>
@@ -32,8 +32,8 @@ export default function SummaryCard({ summary }: { summary: Summary }) {
       <Text style={[styles.balance, negative && styles.balanceNegative]}>{formatMoney(summary.balance)}</Text>
 
       <View style={styles.stats}>
-        <Stat icon="arrow-up" label="Ingresos" value={summary.income} tint="#34d399" />
-        <Stat icon="arrow-down" label="Gastos" value={summary.expense} tint="#fb7185" />
+        <Stat icon="arrow-up" label="Ingresos" value={summary.income} tint={colors.summaryIncome} />
+        <Stat icon="arrow-down" label="Gastos" value={summary.expense} tint={colors.summaryExpense} />
       </View>
 
       <View style={styles.barTrack} onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}>
@@ -42,7 +42,7 @@ export default function SummaryCard({ summary }: { summary: Summary }) {
             styles.barFill,
             {
               width: progress.interpolate({ inputRange: [0, 1], outputRange: [0, barWidth] }),
-              backgroundColor: spentRatio > 0.9 ? '#fb7185' : spentRatio > 0.7 ? '#fbbf24' : '#34d399',
+              backgroundColor: spentRatio > 0.9 ? colors.summaryExpense : spentRatio > 0.7 ? '#fbbf24' : colors.summaryIncome,
             },
           ]}
         />
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   balance: { color: '#fff', fontSize: 40, fontWeight: '800', marginTop: 6, marginBottom: 18, letterSpacing: -0.5 },
-  balanceNegative: { color: '#fecdd3' },
+  balanceNegative: { color: colors.summaryNegative },
   stats: { flexDirection: 'row', gap: 10 },
   stat: {
     flex: 1,

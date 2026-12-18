@@ -29,8 +29,8 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
-      - name: Exportar la app para la web
-        run: npx expo export --platform web --output-dir dist
+      - name: Exportar la demo web (instalable en el celular)
+        run: npx expo export --platform web --output-dir dist && node scripts/pwa-postexport.mjs dist
         env:
           EXPO_PUBLIC_DEMO: 'true'
           EXPO_BASE_URL: /${{ github.event.repository.name }}

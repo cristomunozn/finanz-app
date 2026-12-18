@@ -192,10 +192,26 @@ PostgreSQL 16), levanta la API con `docker compose` para una prueba de humo y pu
 
 ```bash
 cd mobile
-EXPO_PUBLIC_DEMO=true EXPO_BASE_URL=/finanz-app npx expo export --platform web --output-dir dist
+EXPO_PUBLIC_DEMO=true EXPO_BASE_URL=/finanz-app npm run export:web
 ```
 
 El workflow `.github/workflows/deploy-web.yml` hace esto y lo publica automáticamente en cada push a `main`.
+
+## Instalar en iPhone (sin App Store)
+
+La versión web es una app instalable (PWA): en el iPhone, abre el enlace en **Safari** → botón **Compartir** →
+**Agregar a pantalla de inicio**. Queda con su ícono, se abre a pantalla completa y funciona sin conexión.
+El manifest y los íconos están en `mobile/pwa/` (los íconos se regeneran con `python3 scripts/make-icons.py`), y
+`scripts/pwa-postexport.mjs` los agrega a la exportación.
+
+### Hacer tu propia versión
+
+Clona el repo y cambia `mobile/src/personalization.ts`: el nombre del saludo, la paleta (`default` o `pastel`) y
+`localOnly`, que guarda todo en el dispositivo sin backend y parte sin datos. El nombre y el ícono de la app
+instalable se cambian en `mobile/app.json` y `mobile/pwa/`.
+
+Con `localOnly`, si se borra la app de la pantalla de inicio se borran sus datos: conviene **Exportar CSV** de vez
+en cuando como respaldo.
 
 ## Próximos pasos
 

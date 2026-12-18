@@ -1,5 +1,5 @@
 import { NewTransaction, Summary, Transaction } from '../types/transaction';
-import { IS_DEMO, request } from './client';
+import { IS_LOCAL, request } from './client';
 import { demoTransactionsApi } from './demo';
 
 const httpTransactionsApi = {
@@ -10,4 +10,4 @@ const httpTransactionsApi = {
   remove: (id: string) => request<void>(`/transactions/${id}`, { method: 'DELETE' }),
 };
 
-export const transactionsApi = IS_DEMO ? demoTransactionsApi : httpTransactionsApi;
+export const transactionsApi = IS_LOCAL ? demoTransactionsApi : httpTransactionsApi;

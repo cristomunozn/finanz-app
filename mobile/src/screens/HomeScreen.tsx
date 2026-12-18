@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IS_DEMO } from '../api/client';
+import { PERSONALIZATION } from '../personalization';
 import { resetDemo } from '../api/demo';
 import { goalsApi } from '../api/goals';
 import { transactionsApi } from '../api/transactions';
@@ -141,7 +142,10 @@ export default function HomeScreen() {
             <View style={styles.header}>
               <View>
                 <Text style={styles.date}>{today}</Text>
-                <Text style={styles.title}>{greeting()} 👋</Text>
+                <Text style={styles.title}>
+                  {greeting()}
+                  {PERSONALIZATION.userName ? `, ${PERSONALIZATION.userName}` : ''} 👋
+                </Text>
               </View>
               <View style={styles.avatar}>
                 <Ionicons name="person" size={20} color={colors.primary} />
@@ -244,7 +248,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#e0e7ff',
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -262,7 +266,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#e0e7ff',
+    backgroundColor: colors.primarySoft,
     padding: 12,
     borderRadius: 14,
     marginBottom: 14,
@@ -271,14 +275,14 @@ const styles = StyleSheet.create({
   demoBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   subtitle: { fontSize: 20, fontWeight: '800', color: colors.text },
-  count: { backgroundColor: '#e0e7ff', paddingHorizontal: 9, paddingVertical: 2, borderRadius: 999 },
+  count: { backgroundColor: colors.primarySoft, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 999 },
   countText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
   empty: { alignItems: 'center', paddingVertical: 28, paddingHorizontal: 20 },
   emptyIcon: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#e0e7ff',
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,

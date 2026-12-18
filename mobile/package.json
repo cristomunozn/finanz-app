@@ -9,7 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "export:web": "expo export --platform web --output-dir dist && node scripts/pwa-postexport.mjs dist"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",

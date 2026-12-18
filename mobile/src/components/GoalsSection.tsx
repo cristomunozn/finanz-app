@@ -12,7 +12,7 @@ interface Props {
   onOpen: (goal: Goal) => void;
 }
 
-export const GOAL_COLORS = ['#6366f1', '#0ea5e9', '#f59e0b', '#ec4899', '#10b981', '#8b5cf6'];
+export const GOAL_COLORS = colors.chart;
 
 export function goalColor(goal: Goal, goals: Goal[]) {
   const i = Math.max(0, goals.findIndex((g) => g.id === goal.id));
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#e0e7ff',
+    backgroundColor: colors.primarySoft,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 999,
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   },
   ctaText: { color: '#fff', fontWeight: '800', fontSize: 14 },
   empty: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
-  emptyIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: '#e0e7ff', alignItems: 'center', justifyContent: 'center' },
+  emptyIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   emptyText: { fontSize: 13, color: colors.muted, marginTop: 2, lineHeight: 18 },
 });

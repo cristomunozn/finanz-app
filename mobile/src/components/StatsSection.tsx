@@ -9,7 +9,7 @@ import { shareCsv } from '../utils/shareCsv';
 import { expensesByCategory, MONTH_NAMES, monthlyTotals } from '../utils/stats';
 import ScalePressable from './ScalePressable';
 
-const CATEGORY_COLORS = ['#6366f1', '#f43f5e', '#f59e0b', '#0ea5e9', '#10b981', '#8b5cf6', '#ec4899', '#64748b'];
+const CATEGORY_COLORS = colors.chart;
 const CHART_HEIGHT = 110;
 
 export default function StatsSection({ transactions }: { transactions: Transaction[] }) {
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#e0e7ff',
+    backgroundColor: colors.primarySoft,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 999,

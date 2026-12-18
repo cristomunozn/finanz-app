@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   amountInputBig: { fontSize: 30, fontWeight: '800' },
   icons: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
   iconWrap: { width: `${100 / 6}%`, padding: 4 },
-  iconCell: { aspectRatio: 1, borderRadius: 14, backgroundColor: '#eef2ff', alignItems: 'center', justifyContent: 'center' },
+  iconCell: { aspectRatio: 1, borderRadius: 14, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
   iconSelected: { backgroundColor: colors.primary },
   primary: {
     flexDirection: 'row',

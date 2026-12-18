@@ -1,13 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Goal, NewGoal } from '../types/goal';
 import { NewTransaction, Summary, Transaction } from '../types/transaction';
+import { IS_DEMO } from './client';
 import { seedDemoData } from './demoSeed';
 
 /**
- * "Backend" local para la demo web: misma interfaz que la API, pero guarda en el
- * dispositivo (localStorage en el navegador). Así la demo funciona sin servidor.
+ * "Backend" local: misma interfaz que la API, pero guarda en el dispositivo
+ * (localStorage en el navegador). Lo usan la demo web, que parte con datos de
+ * ejemplo, y las versiones con `localOnly` (personalization.ts), que parten vacías.
  */
-const KEY = 'finanz.demo.data';
+const KEY = IS_DEMO ? 'finanz.demo.data' : 'finanz.local.data';
+const initialData = (): DemoData => (IS_DEMO ? seedDemoData(new Date()) : { transactions: [], goals: [] });
 
 interface DemoData {
   transactions: Transaction[];
@@ -25,7 +28,7 @@ async function load(): Promise<DemoData> {
     // datos corruptos: se vuelven a generar
   }
   if (!data) {
-    data = seedDemoData(new Date());
+    data = initialData();
     await save();
   }
   return data;

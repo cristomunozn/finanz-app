@@ -1,5 +1,5 @@
 import { Goal, NewGoal } from '../types/goal';
-import { IS_DEMO, request } from './client';
+import { IS_LOCAL, request } from './client';
 import { demoGoalsApi } from './demo';
 
 const httpGoalsApi = {
@@ -11,4 +11,4 @@ const httpGoalsApi = {
     request<Goal>(`/goals/${id}/contribute`, { method: 'POST', body: JSON.stringify({ amount }) }),
 };
 
-export const goalsApi = IS_DEMO ? demoGoalsApi : httpGoalsApi;
+export const goalsApi = IS_LOCAL ? demoGoalsApi : httpGoalsApi;
